@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Plus Academy - Master ERP System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ================= GENERAL & VARIABLES ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root {
+            --primary: #004aad;
+            --secondary: #ffcc00;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --bg-color: #f8fafc;
+            --text-dark: #0f172a;
+            --text-light: #f8fafc;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+        body { display: flex; height: 100vh; background-color: var(--bg-color); color: var(--text-dark); overflow: hidden; }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); color: var(--text-light); display: flex; flex-direction: column; transition: 0.3s; flex-shrink: 0; box-shadow: 4px 0 10px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar-header { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); background: linear-gradient(180deg, var(--primary), var(--sidebar-bg)); }
+        .sidebar-header img { width: 80px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.3); background: white; padding: 2px; }
+        .sidebar-header h2 { color: var(--secondary); font-size: 1.4rem; letter-spacing: 1px; }
+        .sidebar-header p { font-size: 0.75rem; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; }
+        
+        .nav-links { list-style: none; padding: 20px 0; flex: 1; }
+        .nav-links li { padding: 0 15px; margin-bottom: 8px; }
+        .nav-links a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; color: #cbd5e1; text-decoration: none; border-radius: 8px; transition: 0.3s; cursor: pointer; font-weight: 500; font-size: 0.95rem; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--primary); color: var(--white); box-shadow: 0 4px 10px rgba(0, 74, 173, 0.4); }
+        .nav-links i { font-size: 1.2rem; width: 25px; text-align: center; }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; scroll-behavior: smooth; }
+        .topbar { background-color: var(--white); padding: 15px 35px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 5; }
+        .topbar h1 { font-size: 1.5rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .admin-profile { display: flex; align-items: center; gap: 10px; font-weight: bold; color: var(--text-dark); background: #f1f5f9; padding: 8px 15px; border-radius: 50px; border: 1px solid #e2e8f0; }
+        
+        .content-area { padding: 35px; }
+        .section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Dashboard Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--white); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 20px; border-left: 5px solid var(--primary); }
+        .stat-card i { font-size: 2.5rem; color: var(--primary); opacity: 0.8; }
+        .stat-card h3 { font-size: 1.8rem; margin: 0; color: var(--text-dark); }
+        .stat-card p { margin: 0; color: #64748b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; }
+
+        /* Cards & Containers */
+        .card { background: var(--white); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        
+        /* Class Panel Grid */
+        .class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .class-card { background: var(--white); padding: 30px 20px; text-align: center; border-radius: 12px; cursor: pointer; transition: 0.3s; border: 1px solid #e2e8f0; border-top: 6px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .class-card:hover { transform: translateY(-8px); box-shadow: 0 15px 25px rgba(0,0,0,0.1); border-top-color: var(--secondary); }
+        .class-card i { font-size: 2.8rem; color: var(--primary); margin-bottom: 15px; transition: 0.3s; }
+        .class-card:hover i { color: var(--secondary); transform: scale(1.1); }
+        .class-card h3 { font-size: 1.1rem; color: var(--text-dark); font-weight: 700; }
+
+        /* Tabs */
+        .class-detail-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .back-btn { background: #64748b; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .back-btn:hover { background: #475569; }
+        
+        .tab-menu { display: flex; gap: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 25px; overflow-x: auto; padding-bottom: 10px; }
+        .tab-btn { padding: 12px 25px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; font-size: 1rem; font-weight: 700; color: #64748b; cursor: pointer; transition: 0.3s; white-space: nowrap; margin-bottom: -12px; }
+        .tab-btn.active { color: var(--primary); background: var(--white); border-color: #e2e8f0; border-bottom-color: var(--white); box-shadow: 0 -4px 10px rgba(0,0,0,0.02); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+
+        /* Tables */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .data-table th { background-color: var(--sidebar-bg); color: white; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .data-table tr:hover { background-color: #f1f5f9; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Admission Form System */
+        .sub-heading { font-size: 1.2rem; color: var(--primary); margin-top: 30px; margin-bottom: 15px; border-left: 6px solid var(--secondary); padding-left: 15px; background-color: #f1f5f9; padding: 12px; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0; font-weight: 800; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: #475569; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; background: #f8fafc; transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); background: var(--white); box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.15); }
+        
+        /* 4 CAMERA SECTIONS */
+        .document-captures { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .camera-box { display: flex; flex-direction: column; align-items: center; padding: 15px; border: 2px dashed #cbd5e1; border-radius: 12px; background-color: #f8fafc; text-align: center; }
+        .camera-box label { font-size: 0.95rem; color: var(--primary); font-weight: bold; margin-bottom: 10px; }
+        .cam-video, .cam-output { width: 100%; max-width: 180px; height: 130px; border-radius: 8px; border: 1px solid #cbd5e1; object-fit: cover; }
+        .cam-video { background-color: #000; display: none; }
+        .cam-canvas { display: none; }
+        
+        .btn { padding: 8px 15px; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 0.85rem; margin-top: 12px; text-transform: uppercase; }
+        .btn-camera { background-color: var(--info); }
+        .btn-capture { background-color: var(--danger); }
+        .btn-retake { background-color: var(--secondary); color: #000; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .submit-btn { background: linear-gradient(135deg, var(--success), #059669); color: white; border: none; padding: 18px 30px; border-radius: 50px; font-size: 1.2rem; font-weight: 800; cursor: pointer; width: 100%; transition: 0.3s; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); text-transform: uppercase; letter-spacing: 1px; }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(16, 185, 129, 0.4); }
+
+        /* LOCKED FEES SECTION (Hidden from visual interface) */
+        .locked-fee-section { display: none; }
+        #print-rules { display: none; }
+
+        /* ================= SMART PRINT MEDIA SYSTEM ================= */
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background: white; margin: 0; padding: 0; color: #000; font-size: 11px; }
+            
+            /* Hide UI Elements */
+            .sidebar, .topbar, #about-section, #class-grid-view, #records-section, #results-section,
+            .class-detail-header, .tab-menu, .btn, .submit-btn, .camera-box button, 
+            .cam-video, .screen-only, .stats-grid { display: none !important; }
+
+            .print-only { display: block !important; text-align: center; font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 15px; text-decoration: underline; }
+
+            .main-content, .content-area { overflow: visible !important; height: auto !important; padding: 0 !important; background: white !important; }
+            .card { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+            
+            /* Force Tab Printing Order */
+            #tab-container-parent { display: flex !important; flex-direction: column !important; width: 100%; }
+            .tab-content { display: block !important; opacity: 1 !important; width: 100%; page-break-after: always; margin-bottom: 0; }
+            
+            /* 1. Admission Form */
+            #tab-admission { order: 1; }
+            .student-photo-wrapper { display: flex !important; justify-content: center !important; margin-bottom: 10px !important; }
+            .student-photo-wrapper .camera-box { border: none !important; background: transparent !important; padding: 0 !important; }
+            .student-photo-wrapper .cam-output { width: 120px !important; height: 140px !important; border: 2px solid #000 !important; }
+
+            /* Form Print adjustments */
+            #tab-admission h2 { font-size: 18px; margin-bottom: 10px; margin-top: 0; text-align: center; color: black; border-bottom: 2px solid black; padding-bottom: 5px; }
+            .sub-heading { margin-top: 8px !important; margin-bottom: 5px !important; padding: 4px !important; font-size: 12px !important; border-left: 3px solid black; background: #eee !important; -webkit-print-color-adjust: exact; color: black !important; }
+            .form-grid { gap: 4px; }
+            .form-group label { font-size: 10px; margin-bottom: 1px; color: black; }
+            .form-group input, .form-group select, .form-group textarea { padding: 3px !important; font-size: 10px !important; height: 22px; border: 1px solid #000 !important; border-radius: 0 !important; background: white !important;}
+            textarea { height: 30px !important; }
+
+            /* 2. Aadhaar Page */
+            #print-aadhaar-page { order: 2; page-break-before: always; padding-top: 20mm; text-align: center; width: 100%; display: block !important; }
+            #print-aadhaar-page .camera-box { width: 100% !important; border: none !important; margin-bottom: 20px; }
+            #print-aadhaar-page .cam-output { width: 85% !important; max-height: 400px !important; object-fit: contain !important; border: 2px dashed #000 !important; }
+
+            /* 3. Marksheet Page */
+            #print-marksheet-page { order: 3; page-break-before: always; padding-top: 20mm; text-align: center; width: 100%; display: block !important; }
+            #print-marksheet-page .camera-box { width: 100% !important; border: none !important; }
+            #print-marksheet-page .cam-output { width: 85% !important; max-height: 600px !important; object-fit: contain !important; border: 2px dashed #000 !important; }
+            .document-grid { display: block !important; }
+
+            /* 4, 5, 6. Tables Pages */
+            #tab-planner { order: 4; page-break-before: always; }
+            #tab-leave { order: 5; page-break-before: always; }
+            #tab-results { order: 6; page-break-before: always; }
+            
+            /* 7. Rules */
+            #print-rules { display: block !important; order: 7; page-break-before: always; }
+
+            h2, h3 { color: black !important; }
+            .data-table th { background-color: #ddd !important; color: black !important; -webkit-print-color-adjust: exact; }
+            .data-table td, .data-table th { padding: 6px !important; font-size: 10px !important; border: 1px solid black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://image2url.com/r2/default/images/1773387903459-f5244a23-6d84-4982-9f8d-711970769b50.png" alt="Logo">
+            <h2>A PLUS</h2>
+            <p>ERP SYSTEM</p>
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="switchSection('about-section')" id="nav-about" class="active"><i class="fas fa-home"></i> Dashboard Home</a></li>
+            <li><a onclick="switchSection('class-panel-section')" id="nav-classes"><i class="fas fa-user-graduate"></i> Class & Admission</a></li>
+            <li><a onclick="switchSection('records-section')" id="nav-records"><i class="fas fa-database"></i> Student Database</a></li>
+            <li><a onclick="switchSection('results-section')" id="nav-results"><i class="fas fa-award"></i> Academy Results</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content" id="main-scroll-area">
+        <div class="topbar">
+            <h1 id="topbar-title"><i class="fas fa-chart-line"></i> Dashboard Overview</h1>
+            <div class="admin-profile"><i class="fas fa-user-shield" style="color: var(--primary);"></i> Super Admin</div>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="about-section" class="section active">
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div><h3>1,240+</h3><p>Total Students</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <div><h3>12</h3><p>Active Batches</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-trophy"></i>
+                        <div><h3>145</h3><p>Top Achievers</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-user-md"></i>
+                        <div><h3>NEET</h3><p>Top Batch</p></div>
+                    </div>
+                </div>
+
+                <div id="academy-details">
+                    <div class="card" style="background: linear-gradient(135deg, var(--primary), #001f4d); padding: 50px 30px; border-radius: 15px; text-align: center; color: white; margin-bottom: 30px;">
+                        <img src="https://image2url.com/r2/default/images/1773387903459-f5244a23-6d84-4982-9f8d-711970769b50.png" alt="A Plus Academy Logo" style="width: 250px; background: white; padding: 10px; border-radius: 15px; margin-bottom: 20px;">
+                        <h1 style="font-size: 3rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">A PLUS ACADEMY</h1>
+                        <p style="font-size: 1.2rem; color: var(--secondary); font-weight: bold; letter-spacing: 2px;">DISCIPLINE DRIVEN. RESULT PROVEN.</p>
+                        
+                        <div style="background-color: white; color: var(--text-dark); display: inline-block; padding: 12px 25px; border-radius: 50px; font-size: 1.1rem; font-weight: 800; margin-top: 20px; text-transform: uppercase;">
+                            <i class="fas fa-map-marker-alt" style="color: #d32f2f; margin-right: 8px;"></i> Near Old Jail, Opposite Shree Jain Girls College, Bikaner
+                        </div>
+                    </div>
+
+                    <div class="card grid-2" style="border-left: 6px solid var(--secondary);">
+                        <div class="director-box" style="background: #f8fafc;">
+                            <img src="./S1_files/1770018469899-49c41733-a8f5-4936-9239-40cc796c58e7.png" onerror="this.src='https://via.placeholder.com/150'" alt="Director">
+                            <h3 style="color: var(--primary); font-size: 1.3rem;">Ashwini Kumar Solanki</h3>
+                            <p style="color: #64748b; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem;">Academic Director</p>
+                        </div>
+                        <div style="padding-right: 20px;">
+                            <h2 style="color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-quote-left" style="color: var(--secondary); font-size: 1.5rem;"></i> Message from Director
+                            </h2>
+                            <p style="color: #475569; line-height: 1.8; font-size: 1.05rem; font-style: italic;">
+                                "Education is not just about completing the syllabus; it is about building a strategic mindset, maintaining strict discipline, and receiving the right mentorship at the right time. Our methodology is designed to push students beyond their limits. We don't just teach—we engineer your success."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="class-panel-section" class="section">
+                <div id="class-grid-view">
+                    <div class="class-grid">
+                        <div class="class-card" onclick="openClassDetail('NEET TARGET')"><i class="fas fa-user-md"></i><h3>NEET Target</h3></div>
+                        <div class="class-card" onclick="openClassDetail('JEE TARGET')"><i class="fas fa-cogs"></i><h3>JEE Target</h3></div>
+                        <div class="class-card" onclick="openClassDetail('B.Sc BATCH')"><i class="fas fa-flask"></i><h3>B.Sc</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 12')"><i class="fas fa-graduation-cap"></i><h3>Class 12</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 11')"><i class="fas fa-book-open"></i><h3>Class 11</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 10')"><i class="fas fa-pencil-alt"></i><h3>Class 10</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 9')"><i class="fas fa-school"></i><h3>Class 9</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 8')"><i class="fas fa-chalkboard"></i><h3>Class 8</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 7')"><i class="fas fa-book"></i><h3>Class 7</h3></div>
+                        <div class="class-card" onclick="openClassDetail('CLASS 6')"><i class="fas fa-laptop-code"></i><h3>Class 6</h3></div>
+                    </div>
+                </div>
+
+                <div id="class-detail-view" style="display: none;">
+                    <div class="class-detail-header">
+                        <button class="back-btn" onclick="backToClassGrid()"><i class="fas fa-arrow-left"></i> Back to Grid</button>
+                        <h2 id="current-class-title" style="color: var(--primary); margin-left: 10px; font-size: 1.8rem; font-weight: 800;">Class Name</h2>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="tab-menu">
+                            <button class="tab-btn active" onclick="switchTab('tab-results', this)"><i class="fas fa-trophy"></i> Results</button>
+                            <button class="tab-btn" onclick="switchTab('tab-planner', this)"><i class="fas fa-book"></i> Academic Calendar</button>
+                            <button class="tab-btn" onclick="switchTab('tab-leave', this)"><i class="fas fa-calendar-alt"></i> Academic Leave</button>
+                            <button class="tab-btn" onclick="switchTab('tab-admission', this)"><i class="fas fa-user-edit"></i> Student Registration Form</button>
+                        </div>
+
+                        <div id="tab-container-parent">
+                            
+                            <div id="tab-results" class="tab-content active">
+                                <h3 style="color: var(--primary); margin-bottom: 15px;">Class Top Performers</h3>
+                                <table class="data-table">
+                                    <tr><th>Rank</th><th>Student Name</th><th>Score/Percentage</th></tr>
+                                    <tr><td>1</td><td>Shan Padihar</td><td>95.00%</td></tr>
+                                    <tr><td>2</td><td>Saurabh Sharma</td><td>93.20%</td></tr>
+                                </table>
+                            </div>
+
+                            <div id="tab-planner" class="tab-content">
+                                <h3 style="color: var(--primary); margin-bottom: 15px;">Weekly Teaching Planner</h3>
+                                <table class="data-table">
+                                    <tr><th>Week</th><th>Subject 1</th><th>Subject 2</th><th>Subject 3</th></tr>
+                                    <tr><td>Week 1</td><td>Physics: Vectors</td><td>Chem: Mole Concept</td><td>Bio: Cell</td></tr>
+                                </table>
+                            </div>
+
+                            <div id="tab-leave" class="tab-content">
+                                <h3 style="color: var(--primary); margin-bottom: 10px;">Master Leave Matrix</h3>
+                                <table class="data-table">
+                                    <thead><tr><th>Date(s)</th><th>Occasion</th><th>Target Batches</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>15 May - 30 Jun</td><td>Summer Vacation</td><td><span class="badge-no-leave">No Leave</span></td></tr>
+                                        <tr><td>07-12 Nov</td><td>Diwali Break</td><td><span class="badge-holiday">2 Days Leave</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="tab-admission" class="tab-content">
+                                <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px; font-weight: 900; text-transform: uppercase;">Official Admission Form</h2>
+                                
+                                <form id="admissionForm" onsubmit="submitAdmission(event)">
+                                    
+                                    <div class="student-photo-wrapper" style="display:flex; justify-content:center; margin-bottom: 15px;">
+                                        <div class="camera-box">
+                                            <label><i class="fas fa-user"></i> Student Photo</label>
+                                            <video id="videoPhoto" class="cam-video" autoplay></video>
+                                            <canvas id="canvasPhoto" class="cam-canvas" width="320" height="240"></canvas>
+                                            <img id="imgPhoto" class="cam-output" src="" onerror="this.src='https://via.placeholder.com/150?text=Photo'">
+                                            <button type="button" class="btn btn-camera screen-only" id="btnStartPhoto">Start Camera</button>
+                                            <button type="button" class="btn btn-capture screen-only" id="btnCapturePhoto" style="display:none;">Capture</button>
+                                            <button type="button" class="btn btn-retake screen-only" id="btnRetakePhoto" style="display:none;">Retake</button>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="sub-heading"><i class="fas fa-user-circle"></i> Personal Information</h3>
+                                    <div class="form-grid">
+                                        <div class="form-group"><label>Student Full Name *</label><input type="text" id="studName" required oninput="capitalizeWords(this)"></div>
+                                        <div class="form-group"><label>Date of Birth *</label><input type="date" required></div>
+                                        <div class="form-group"><label>Gender *</label><select required><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+                                        <div class="form-group"><label>Category *</label><select required><option value="">Select</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option></select></div>
+                                        <div class="form-group"><label>Aadhaar Number (12 Digit)</label><input type="text" maxlength="12" pattern="\d{12}" title="12 digits exactly" placeholder="XXXXXXXXXXXX" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                                        <div class="form-group full-width"><label>Permanent Address *</label><textarea rows="1" required oninput="capitalizeWords(this)"></textarea></div>
+                                    </div>
+
+                                    <h3 class="sub-heading"><i class="fas fa-graduation-cap"></i> Academic Details</h3>
+                                    <div class="form-grid">
+                                        <div class="form-group"><label>Admitting to Class / Batch</label><input type="text" id="classSelectDisplay" readonly style="font-weight: bold; color: var(--primary);"></div>
+                                        <div class="form-group"><label>Stream / Subjects</label><select><option>N/A</option><option>PCM</option><option>PCB</option><option>PCMB</option><option>Agriculture</option></select></div>
+                                        <div class="form-group"><label>Previous School Name</label><input type="text" oninput="capitalizeWords(this)"></div>
+                                        <div class="form-group"><label>Last Class Percentage (%)</label><input type="number" step="0.01"></div>
+                                    </div>
+
+                                    <h3 class="sub-heading"><i class="fas fa-users"></i> Contact Details</h3>
+                                    <div class="form-grid">
+                                        <div class="form-group"><label>Student Mobile (10 Digit)</label><input type="tel" id="studPhone" maxlength="10" pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                                        <div class="form-group"><label>Parent Mobile * (10 Digit)</label><input type="tel" required maxlength="10" pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                                        <div class="form-group"><label>Father's Name *</label><input type="text" required oninput="capitalizeWords(this)"></div>
+                                        <div class="form-group"><label>Mother's Name *</label><input type="text" required oninput="capitalizeWords(this)"></div>
+                                    </div>
+
+                                    <div class="locked-fee-section">
+                                        <input type="hidden" id="baseFee" value="45000">
+                                        <input type="hidden" id="paidFee" value="0">
+                                        <input type="hidden" id="balanceFee" value="45000">
+                                    </div>
+
+                                    <h3 class="sub-heading screen-only"><i class="fas fa-file-invoice"></i> Document Scanners</h3>
+                                    <div class="document-captures">
+                                        <div id="print-aadhaar-page" class="print-doc-page">
+                                            <h2 class="print-only">Aadhaar Card Attachment</h2>
+                                            <div class="camera-box" style="margin-bottom: 20px;">
+                                                <label><i class="fas fa-id-card"></i> Aadhaar (Front)</label>
+                                                <video id="videoAadFront" class="cam-video" autoplay></video>
+                                                <canvas id="canvasAadFront" class="cam-canvas" width="320" height="240"></canvas>
+                                                <img id="imgAadFront" class="cam-output" src="" onerror="this.src='https://via.placeholder.com/150?text=Aadhaar+Front'">
+                                                <button type="button" class="btn btn-camera screen-only" id="btnStartAadFront">Start</button>
+                                                <button type="button" class="btn btn-capture screen-only" id="btnCaptureAadFront" style="display:none;">Capture</button>
+                                                <button type="button" class="btn btn-retake screen-only" id="btnRetakeAadFront" style="display:none;">Retake</button>
+                                            </div>
+                                            <div class="camera-box">
+                                                <label><i class="fas fa-id-card"></i> Aadhaar (Back)</label>
+                                                <video id="videoAadBack" class="cam-video" autoplay></video>
+                                                <canvas id="canvasAadBack" class="cam-canvas" width="320" height="240"></canvas>
+                                                <img id="imgAadBack" class="cam-output" src="" onerror="this.src='https://via.placeholder.com/150?text=Aadhaar+Back'">
+                                                <button type="button" class="btn btn-camera screen-only" id="btnStartAadBack">Start</button>
+                                                <button type="button" class="btn btn-capture screen-only" id="btnCaptureAadBack" style="display:none;">Capture</button>
+                                                <button type="button" class="btn btn-retake screen-only" id="btnRetakeAadBack" style="display:none;">Retake</button>
+                                            </div>
+                                        </div>
+
+                                        <div id="print-marksheet-page" class="print-doc-page">
+                                            <h2 class="print-only">Previous Year Marksheet</h2>
+                                            <div class="camera-box">
+                                                <label><i class="fas fa-file-alt"></i> Last Marksheet</label>
+                                                <video id="videoMarksheet" class="cam-video" autoplay></video>
+                                                <canvas id="canvasMarksheet" class="cam-canvas" width="320" height="240"></canvas>
+                                                <img id="imgMarksheet" class="cam-output" src="" onerror="this.src='https://via.placeholder.com/150?text=Marksheet'">
+                                                <button type="button" class="btn btn-camera screen-only" id="btnStartMarksheet">Start</button>
+                                                <button type="button" class="btn btn-capture screen-only" id="btnCaptureMarksheet" style="display:none;">Capture</button>
+                                                <button type="button" class="btn btn-retake screen-only" id="btnRetakeMarksheet" style="display:none;">Retake</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="margin-top: 30px;">
+                                        <button type="submit" class="submit-btn screen-only"><i class="fas fa-print"></i> Save Record & Auto-Print Admission Booklet</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div id="print-rules">
+                                <h2 style="color: var(--primary); text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px;">ACADEMY RULES & REGULATIONS</h2>
+                                <ol style="line-height: 1.8; font-size: 1.1rem; padding-left: 20px; color: #333;">
+                                    <li><strong>Attendance:</strong> Minimum 75% attendance is strictly compulsory.</li>
+                                    <li><strong>Fees Policy:</strong> Fees once paid will not be refunded or transferred.</li>
+                                    <li><strong>Discipline:</strong> Any misbehavior will lead to immediate rustication.</li>
+                                    <li><strong>Mobile Phones:</strong> Use of mobile phones inside the classroom is prohibited.</li>
+                                    <li><strong>Testing:</strong> Appearing in all tests is mandatory.</li>
+                                </ol>
+                                <div style="margin-top: 50px; display: flex; justify-content: space-between; font-weight: bold; padding-top: 20px; border-top: 1px dashed #000;">
+                                    <p>Parent/Guardian Signature ___________________</p>
+                                    <p>Authorized Signatory ___________________</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="records-section" class="section">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="color: var(--primary); margin: 0;">Master Student Database</h2>
+                            <p style="color: #64748b; font-size: 0.9rem;">All admissions are logged here.</p>
+                        </div>
+                        <button onclick="downloadExcel()" class="back-btn" style="background-color: #10b981;">
+                            <i class="fas fa-file-excel"></i> Export to Excel
+                        </button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="recordsTable">
+                            <thead>
+                                <tr><th>Date</th><th>Roll No</th><th>Name</th><th>Class</th><th>Mobile</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>11 Mar 2026</td><td>AP-26-001</td><td>Rahul Singh</td><td>JEE TARGET</td><td>9876543210</td><td><span class="status-badge" style="background:#e0f2fe; color:#075985;">Active</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results-section" class="section">
+                <div class="card">
+                    <h2 style="color: var(--primary); margin-bottom: 20px;"><i class="fas fa-award"></i> Global Academy Results</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Rank</th><th>Student Name</th><th>Batch/Class</th><th>Achievement / Score</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="status-badge" style="background:#fef08a; color:#854d0e;">Rank 1</span></td><td>Shan Padihar</td><td>NEET Target</td><td><strong>95.00%</strong> (Selection)</td></tr>
+                            <tr><td><span class="status-badge" style="background:#e2e8f0; color:#475569;">Rank 2</span></td><td>Saurabh Sharma</td><td>JEE Target</td><td><strong>93.20%</strong> (98.5 %ile)</td></tr>
+                            <tr><td><span class="status-badge" style="background:#fed7aa; color:#9a3412;">Rank 3</span></td><td>Khushi Panwar</td><td>Class 12</td><td><strong>90.60%</strong> (Board Topper)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let rollNumberCounter = 2;
+
+        // Auto Capitalize First Letter Function
+        function capitalizeWords(inputElement) {
+            let words = inputElement.value.split(" ");
+            for (let i = 0; i < words.length; i++) {
+                if (words[i].length > 0) {
+                    words[i] = words[i][0].toUpperCase() + words[i].substr(1);
+                }
+            }
+            inputElement.value = words.join(" ");
+        }
+
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('main-scroll-area').scrollTop = 0;
+            
+            if(sectionId === 'about-section') {
+                document.getElementById('nav-about').classList.add('active');
+                document.getElementById('topbar-title').innerHTML = "<i class='fas fa-chart-line'></i> Dashboard Overview";
+            } else if(sectionId === 'class-panel-section') {
+                document.getElementById('nav-classes').classList.add('active');
+                document.getElementById('topbar-title').innerHTML = "<i class='fas fa-user-graduate'></i> Class Management";
+                backToClassGrid();
+            } else if(sectionId === 'records-section') {
+                document.getElementById('nav-records').classList.add('active');
+                document.getElementById('topbar-title').innerHTML = "<i class='fas fa-database'></i> Student Database";
+            } else if(sectionId === 'results-section') {
+                document.getElementById('nav-results').classList.add('active');
+                document.getElementById('topbar-title').innerHTML = "<i class='fas fa-award'></i> Academy Results";
+            }
+        }
+
+        let currentSelectedClass = "";
+        function openClassDetail(className) {
+            currentSelectedClass = className;
+            document.getElementById('class-grid-view').style.display = 'none';
+            document.getElementById('class-detail-view').style.display = 'block';
+            document.getElementById('current-class-title').innerText = className + " PANEL";
+            document.getElementById('classSelectDisplay').value = className; 
+            
+            // Open 4th Tab (Admission Form) first for fast entry
+            document.querySelectorAll('.tab-btn')[3].click(); 
+        }
+
+        function backToClassGrid() {
+            document.getElementById('class-grid-view').style.display = 'block';
+            document.getElementById('class-detail-view').style.display = 'none';
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        // ONE BUTTON - SAVE & PRINT COMBO
+        function submitAdmission(event) {
+            event.preventDefault(); 
+            
+            let name = document.getElementById('studName').value;
+            let phone = document.getElementById('studPhone').value || "N/A";
+            let classApplied = document.getElementById('classSelectDisplay').value;
+            
+            let today = new Date();
+            let dateStr = today.getDate() + " " + today.toLocaleString('default', { month: 'short' }) + " " + today.getFullYear();
+            
+            let rollNo = "AP-26-" + rollNumberCounter.toString().padStart(3, '0');
+            rollNumberCounter++;
+
+            // Save to Table (Hidden Data logic handles fees)
+            let tableBody = document.querySelector('#recordsTable tbody');
+            let newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${dateStr}</td><td><strong>${rollNo}</strong></td><td><strong>${name}</strong></td>
+                <td>${classApplied}</td><td>${phone}</td>
+                <td><span class="status-badge" style="background:#e0f2fe; color:#075985;">Active</span></td>
+            `;
+            tableBody.insertBefore(newRow, tableBody.firstChild);
+
+            // AUTO PRINT PROCESS
+            alert(`DATA SAVED: ${name} (Roll No: ${rollNo})\nGenerating Print Booklet...`);
+            
+            // Trigger Print Screen
+            window.print();
+            
+            // RESET AFTER PRINT
+            document.getElementById('admissionForm').reset();
+            document.getElementById('classSelectDisplay').value = classApplied; 
+            document.querySelectorAll('.cam-output').forEach(img => img.style.display = 'none');
+            document.querySelectorAll('.btn-camera').forEach(btn => btn.style.display = 'inline-block');
+            document.querySelectorAll('.btn-retake').forEach(btn => btn.style.display = 'none');
+            
+            switchSection('records-section');
+        }
+
+        function downloadExcel() {
+            let table = document.getElementById("recordsTable");
+            let rows = table.querySelectorAll("tr");
+            let csv = [];
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll("td, th");
+                for (let j = 0; j < cols.length; j++) {
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").trim();
+                    data = data.replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(","));
+            }
+            let csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+            let downloadLink = document.createElement("a");
+            downloadLink.download = "APlusAcademy_Database.csv";
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        // ================= 4 CAMERAS LOGIC =================
+        function setupCamera(type) {
+            const video = document.getElementById('video' + type);
+            const canvas = document.getElementById('canvas' + type);
+            const output = document.getElementById('img' + type);
+            const startBtn = document.getElementById('btnStart' + type);
+            const captureBtn = document.getElementById('btnCapture' + type);
+            const retakeBtn = document.getElementById('btnRetake' + type);
+            let stream;
+
+            startBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    output.style.display = 'none';
+                    startBtn.style.display = 'none';
+                    captureBtn.style.display = 'inline-block';
+                    retakeBtn.style.display = 'none';
+                } catch (err) { alert("Camera access denied."); }
+            });
+
+            captureBtn.addEventListener('click', () => {
+                canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
+                output.src = canvas.toDataURL('image/png');
+                video.style.display = 'none';
+                output.style.display = 'block';
+                captureBtn.style.display = 'none';
+                retakeBtn.style.display = 'inline-block';
+                if (stream) stream.getTracks().forEach(t => t.stop());
+            });
+
+            retakeBtn.addEventListener('click', () => {
+                output.style.display = 'none';
+                video.style.display = 'block';
+                captureBtn.style.display = 'inline-block';
+                retakeBtn.style.display = 'none';
+                startBtn.click();
+            });
+        }
+
+        setupCamera('Photo');
+        setupCamera('AadFront');
+        setupCamera('AadBack');
+        setupCamera('Marksheet');
+
+    </script>
+</body>
+</html>
